@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MOTO MAYHEM — ULTRA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --or:#ff6a00;--or2:#ff3d00;--cy:#00f5ff;--yw:#ffd700;--gr:#39ff14;
+  --dk:#060810;--dk2:#0c1020;--dk3:#111828;
+  --panel:rgba(6,8,16,0.88);--border:rgba(255,106,0,0.35);
+  --nitro:#4466ff;--nitro2:#00ccff;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dk);touch-action:none;}
+body{display:flex;justify-content:center;align-items:center;font-family:'Exo 2',sans-serif;}
+
+#wrap{position:relative;width:100vw;height:100vh;max-width:960px;max-height:600px;overflow:hidden;}
+#gc{display:block;width:100%;height:100%;cursor:none;}
+
+/* ── HUD ── */
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-start;z-index:10;pointer-events:none;}
+.hp{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 10px;backdrop-filter:blur(6px);}
+.hl{font-family:'Orbitron',monospace;font-size:8px;color:rgba(255,106,0,.65);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+.hv{font-family:'Orbitron',monospace;font-size:19px;font-weight:900;color:var(--yw);line-height:1;text-shadow:0 0 12px rgba(255,215,0,.55);}
+#hudMid{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:130px;}
+.barWrap{width:100%;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}
+#fuelBar{height:100%;width:100%;background:linear-gradient(90deg,var(--gr),#a0ff40);border-radius:4px;transition:width .25s,background .4s;}
+#nitroBar{height:100%;width:60%;background:linear-gradient(90deg,var(--nitro),var(--nitro2));border-radius:4px;transition:width .2s;}
+#hudRight{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.hpSm{padding:3px 8px;}
+#distDisplay{font-family:'Orbitron',monospace;font-size:11px;color:var(--cy);text-shadow:0 0 8px rgba(0,245,255,.4);}
+#speedDisplay{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#fff;line-height:1;}
+#speedUnit{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;}
+
+/* ── SCREENS ── */
+.scr{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;}
+.scr.off{display:none;}
+#startScr{background:radial-gradient(ellipse at 50% 60%, rgba(255,106,0,.12) 0%, rgba(6,8,16,0.96) 70%);}
+#garageScr{background:rgba(6,8,16,0.97);overflow:hidden;}
+#overScr{background:radial-gradient(ellipse at 50% 40%, rgba(255,30,0,.15) 0%, rgba(6,8,16,0.96) 70%);}
+
+.bigTitle{font-family:'Orbitron',monospace;font-size:clamp(30px,7vw,58px);font-weight:900;color:var(--or);
+  text-shadow:0 0 20px rgba(255,106,0,.9),0 0 60px rgba(255,106,0,.4),0 2px 0 rgba(0,0,0,.8);
+  letter-spacing:5px;animation:titlePulse 3s ease-in-out infinite;}
+@keyframes titlePulse{0%,100%{text-shadow:0 0 20px rgba(255,106,0,.9),0 0 60px rgba(255,106,0,.4);}
+  50%{text-shadow:0 0 30px rgba(255,106,0,1),0 0 90px rgba(255,106,0,.6),0 0 120px rgba(255,150,0,.2);}}
+.subTitle{font-family:'Exo 2',sans-serif;font-size:clamp(10px,2vw,14px);color:rgba(255,255,255,.4);
+  letter-spacing:5px;text-transform:uppercase;margin:6px 0 28px;}
+.tag{font-size:clamp(9px,1.5vw,11px);background:var(--or2);color:#fff;padding:2px 8px;border-radius:2px;
+  letter-spacing:2px;font-family:'Orbitron',monospace;margin-bottom:16px;}
+
+.btn{font-family:'Orbitron',monospace;font-size:clamp(11px,2vw,14px);font-weight:700;letter-spacing:3px;
+  padding:13px 32px;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border:none;
+  border-radius:4px;cursor:pointer;text-transform:uppercase;margin:5px;
+  box-shadow:0 0 20px rgba(255,106,0,.5),0 4px 14px rgba(0,0,0,.5);transition:all .12s;}
+.btn:hover,.btn:active{transform:scale(1.04);box-shadow:0 0 30px rgba(255,106,0,.85);}
+.btnSec{background:linear-gradient(135deg,#1a2a4a,#0d1828);border:1px solid rgba(0,245,255,.3);
+  box-shadow:0 0 12px rgba(0,245,255,.2);}
+.btnSec:hover{box-shadow:0 0 24px rgba(0,245,255,.5);}
+
+.ctrlHint{font-size:clamp(9px,1.6vw,12px);color:rgba(255,255,255,.3);letter-spacing:1px;
+  text-align:center;margin-top:14px;line-height:1.9;}
+.scoreRow{font-family:'Orbitron',monospace;font-size:clamp(20px,4.5vw,32px);font-weight:900;
+  color:var(--yw);text-shadow:0 0 14px rgba(255,215,0,.6);margin:6px 0;}
+.hiRow{font-family:'Orbitron',monospace;font-size:clamp(13px,2.5vw,18px);color:var(--cy);
+  text-shadow:0 0 10px rgba(0,245,255,.4);margin-bottom:20px;}
+
+/* ── GARAGE ── */
+#garageInner{width:100%;height:100%;display:flex;flex-direction:column;}
+#garageTop{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 8px;
+  border-bottom:1px solid rgba(255,106,0,.2);}
+#garageTitle{font-family:'Orbitron',monospace;font-size:clamp(16px,3vw,22px);font-weight:900;color:var(--or);}
+#walletDisplay{font-family:'Orbitron',monospace;font-size:clamp(13px,2.5vw,17px);color:var(--yw);
+  display:flex;align-items:center;gap:6px;}
+#garageBody{display:flex;flex:1;overflow:hidden;gap:0;}
+#bikeList{width:52%;overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  border-right:1px solid rgba(255,106,0,.15);}
+#bikeList::-webkit-scrollbar{width:4px;}
+#bikeList::-webkit-scrollbar-thumb{background:rgba(255,106,0,.4);border-radius:2px;}
+.bikeCard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;
+  padding:10px 8px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.bikeCard:hover{border-color:rgba(255,106,0,.5);background:rgba(255,106,0,.07);}
+.bikeCard.selected{border-color:var(--or);background:rgba(255,106,0,.12);
+  box-shadow:0 0 14px rgba(255,106,0,.3);}
+.bikeCard.locked{opacity:.55;}
+.bikeName{font-family:'Orbitron',monospace;font-size:8px;color:rgba(255,255,255,.8);letter-spacing:1px;text-align:center;}
+.bikePrice{font-size:10px;color:var(--yw);font-weight:700;}
+.bikeOwned{font-size:9px;color:var(--gr);font-weight:700;}
+.bikeLocked{font-size:9px;color:rgba(255,255,255,.4);}
+#bikeDetail{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:10px;}
+#detailCanvas{width:100%;height:130px;border-radius:8px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);}
+#detailName{font-family:'Orbitron',monospace;font-size:clamp(13px,2.5vw,18px);font-weight:900;color:#fff;}
+#detailClass{font-size:11px;letter-spacing:3px;color:var(--or);text-transform:uppercase;margin-top:-4px;}
+.statRow{display:flex;align-items:center;gap:8px;}
+.statLabel{font-size:10px;color:rgba(255,255,255,.5);width:64px;letter-spacing:1px;font-family:'Orbitron',monospace;}
+.statTrack{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.statFill{height:100%;border-radius:3px;transition:width .3s;}
+#garageBottom{padding:10px 20px 14px;border-top:1px solid rgba(255,106,0,.15);
+  display:flex;justify-content:flex-end;gap:10px;}
+
+/* ── TOAST ── */
+#toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:40;
+  font-family:'Orbitron',monospace;font-size:12px;color:var(--cy);
+  background:rgba(0,20,40,.9);border:1px solid var(--cy);border-radius:4px;
+  padding:7px 18px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .3s;
+  text-shadow:0 0 8px var(--cy);}
+#combo{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:11;
+  font-family:'Orbitron',monospace;font-size:13px;font-weight:900;color:var(--cy);
+  text-shadow:0 0 10px rgba(0,245,255,.8);pointer-events:none;opacity:0;
+  transition:opacity .25s;letter-spacing:2px;text-align:center;}
+
+/* ── TOUCH CONTROLS ── */
+#tc{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;
+  padding:10px 14px 14px;pointer-events:none;z-index:10;}
+.tg{display:flex;gap:7px;pointer-events:all;}
+.tb{width:54px;height:54px;background:rgba(255,106,0,.13);border:2px solid rgba(255,106,0,.4);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;backdrop-filter:blur(4px);
+  transition:all .08s;touch-action:none;font-family:sans-serif;}
+.tb.on{background:rgba(255,106,0,.45);border-color:var(--or);box-shadow:0 0 14px rgba(255,106,0,.6);transform:scale(.92);}
+.tbG{background:rgba(255,215,0,.13);border-color:rgba(255,215,0,.4);}
+.tbG.on{background:rgba(255,215,0,.45);border-color:var(--yw);box-shadow:0 0 14px rgba(255,215,0,.6);}
+.tbN{background:rgba(68,102,255,.13);border-color:rgba(68,102,255,.4);}
+.tbN.on{background:rgba(68,102,255,.5);border-color:var(--nitro);box-shadow:0 0 18px rgba(68,102,255,.7);}
+
+/* ── NITRO FLASH ── */
+#nitroFlash{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(68,102,255,.18),transparent 70%);
+  transition:opacity .15s;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gc"></canvas>
+  <div id="nitroFlash"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hp">
+      <div class="hl">Score</div>
+      <div class="hv" id="scoreDsp">0</div>
+    </div>
+    <div class="hp" id="hudMid">
+      <div class="hl">Fuel</div>
+      <div class="barWrap"><div id="fuelBar"></div></div>
+      <div class="hl" style="margin-top:3px">Nitro</div>
+      <div class="barWrap"><div id="nitroBar"></div></div>
+    </div>
+    <div id="hudRight">
+      <div class="hp hpSm">
+        <div class="hl">Best</div>
+        <div class="hv" id="hiDsp">0</div>
+      </div>
+      <div class="hp hpSm">
+        <div class="hl">Dist</div>
+        <div id="distDisplay">0 m</div>
+      </div>
+      <div class="hp hpSm" style="text-align:right">
+        <div id="speedDisplay">0</div>
+        <div id="speedUnit">KM/H</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="combo"></div>
+  <div id="toast"></div>
+
+  <!-- Touch Controls -->
+  <div id="tc">
+    <div class="tg">
+      <div class="tb" id="tL">◀</div>
+      <div class="tb" id="tR">▶</div>
+    </div>
+    <div class="tg">
+      <div class="tb tbN" id="tN">💨</div>
+      <div class="tb" id="tB">⬇</div>
+      <div class="tb tbG" id="tG">⚡</div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="scr" id="startScr">
+    <div class="tag">ULTRA EDITION v2.0</div>
+    <div class="bigTitle">MOTO MAYHEM</div>
+    <div class="subTitle">200 KM/H · Hill Racing · Nitro Boost</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn" id="btnPlay">▶ QUICK RACE</button>
+      <button class="btn btnSec" id="btnGarage">🔧 GARAGE</button>
+    </div>
+    <div class="ctrlHint">GAS: W/↑ &nbsp;|&nbsp; BRAKE: S/↓ &nbsp;|&nbsp; LEAN: A/D or ←/→<br>NITRO: SHIFT / 💨 button &nbsp;|&nbsp; Collect ⛽ fuel &amp; 🪙 coins</div>
+  </div>
+
+  <!-- GARAGE SCREEN -->
+  <div class="scr off" id="garageScr">
+    <div id="garageInner">
+      <div id="garageTop">
+        <div id="garageTitle">🔧 GARAGE</div>
+        <div id="walletDisplay">🪙 <span id="walletAmt">0</span></div>
+      </div>
+      <div id="garageBody">
+        <div id="bikeList" id="bikeListEl"></div>
+        <div id="bikeDetail">
+          <canvas id="detailCanvas" width="300" height="130"></canvas>
+          <div id="detailName">Select a Bike</div>
+          <div id="detailClass">—</div>
+          <div id="detailStats"></div>
+        </div>
+      </div>
+      <div id="garageBottom">
+        <button class="btn btnSec" id="btnGarageBack">← BACK</button>
+        <button class="btn" id="btnBuy" style="display:none">🪙 BUY</button>
+        <button class="btn" id="btnSelect">✓ SELECT &amp; RACE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div class="scr off" id="overScr">
+    <div class="bigTitle" style="font-size:clamp(26px,6vw,48px)">WIPEOUT!</div>
+    <div class="subTitle">Rider Down</div>
+    <div class="scoreRow" id="finalScore">0</div>
+    <div class="hiRow" id="finalHi">BEST: 0</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn" id="btnRestart">🔄 RIDE AGAIN</button>
+      <button class="btn btnSec" id="btnToGarage">🔧 GARAGE</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+//  BIKE ASSET FACTORY — 50 bikes generated procedurally
+// ═══════════════════════════════════════════════════════
+const BIKE_CLASSES = ['Rookie','Street','Enduro','Supermoto','MX','SX','GP','Nitro','Alien','ULTRA'];
+const FRAME_SHAPES = ['standard','low','tall','chopper','sport','naked','cafe','scrambler','adventure','futuristic'];
+const COLOR_PALETTES = [
+  {body:'#e03030',accent:'#ff6a00',rim:'#ccc'},
+  {body:'#1a6aff',accent:'#00f5ff',rim:'#aaa'},
+  {body:'#22cc44',accent:'#aaff22',rim:'#888'},
+  {body:'#cc22cc',accent:'#ff44ff',rim:'#ddd'},
+  {body:'#ff8800',accent:'#ffdd00',rim:'#bbb'},
+  {body:'#111111',accent:'#ff2244',rim:'#444'},
+  {body:'#ffffff',accent:'#0099ff',rim:'#eee'},
+  {body:'#8822ff',accent:'#cc66ff',rim:'#999'},
+  {body:'#006644',accent:'#00ffcc',rim:'#777'},
+  {body:'#cc4400',accent:'#ff9900',rim:'#bbb'},
+];
+function makeBikes(){
+  const bikes=[];
+  const names=[
+    'Spark 100','Blaze 125','Viper 150','Storm 175','Thunder 200',
+    'Cyclone X','Phoenix R','Raptor GT','Cobra S','Titan MX',
+    'Eclipse V','Nova SX','Apex 250','Pulse 300','Ghost Rider',
+    'Iron Fist','Steel Eagle','Carbon X','Nitro Wolf','Dark Matter',
+    'Quantum R','Solar Flare','Red Comet','Blue Devil','Green Mamba',
+    'White Shark','Black Hornet','Gold Rush','Silver Bullet','Bronze Hawk',
+    'Fusion MX','Plasma GT','Hyper X1','Ultra SX','Xtreme 500',
+    'Dominator','Annihilator','Obliterator','Devastator','Terminator',
+    'Speed Demon','Hell Raiser','Fire Storm','Ice Breaker','Thunder God',
+    'Mach 5','Warp Drive','Void Runner','Star Crusher','APEX ULTRA'
+  ];
+  for(let i=0;i<50;i++){
+    const tier=Math.floor(i/5); // 0-9
+    const pal=COLOR_PALETTES[i%COLOR_PALETTES.length];
+    const frame=FRAME_SHAPES[i%FRAME_SHAPES.length];
+    const cls=BIKE_CLASSES[tier];
+    const spd=Math.min(100, 28+tier*8+Math.floor(Math.random()*7));
+    const fuel=Math.min(100, 80-tier*4+Math.floor(Math.random()*12));
+    const stab=Math.min(100, 85-tier*5+Math.floor(Math.random()*14));
+    const nitPow=Math.min(100, 20+tier*9+Math.floor(Math.random()*6));
+    const price=i===0?0:Math.floor(50+i*28+tier*120);
+    bikes.push({
+      id:i, name:names[i], cls, frame, pal,
+      stats:{speed:spd,fuel:fuel,stability:stab,nitro:nitPow},
+      price, owned:i===0
+    });
+  }
+  return bikes;
+}
+const ALL_BIKES=makeBikes();
+
+// ═══════════════════════════════════════════════════════
+//  PERSISTENT SAVE
+// ═══════════════════════════════════════════════════════
+function loadSave(){
+  try{
+    const s=JSON.parse(localStorage.getItem('motoMayhemV2')||'{}');
+    return {wallet:s.wallet||0,hiScore:s.hiScore||0,selectedBike:s.selectedBike||0,
+            owned:s.owned||[0]};
+  }catch(e){return{wallet:0,hiScore:0,selectedBike:0,owned:[0]};}
+}
+function save(){
+  localStorage.setItem('motoMayhemV2',JSON.stringify(
+    {wallet:SAVE.wallet,hiScore:SAVE.hiScore,selectedBike:SAVE.selectedBike,owned:SAVE.owned}
+  ));
+}
+const SAVE=loadSave();
+// sync owned flags
+ALL_BIKES.forEach(b=>{ if(SAVE.owned.includes(b.id)) b.owned=true; });
+
+// ═══════════════════════════════════════════════════════
+//  CANVAS & RESIZE
+// ═══════════════════════════════════════════════════════
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+const wrap=document.getElementById('wrap');
+let W=0,H=0;
+function resize(){
+  W=wrap.clientWidth; H=wrap.clientHeight;
+  canvas.width=W; canvas.height=H;
+}
+resize();
+window.addEventListener('resize',()=>{ resize(); if(gs==='play') initTerrain(); });
+
+// ═══════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════
+let gs='start'; // start | garage | play | dead
+let score=0,fuel=100,nitroCh=100,dist=0,frameN=0;
+let comboT=0,shakeX=0,shakeY=0,shakeF=0;
+let toastT=0;
+
+// ═══════════════════════════════════════════════════════
+//  PHYSICS CONSTANTS (tuned for 200+ km/h)
+// ═══════════════════════════════════════════════════════
+const GRAV=0.52;
+const BASE_ACCEL=0.55;
+const BASE_MAX_VX=28;  // ~200+ km/h display
+const FRICT=0.86;
+const BRAKE_F=0.74;
+const BOUNCE=0.28;
+const WR=14; // wheel radius
+const WB=46; // wheel base
+
+// ═══════════════════════════════════════════════════════
+//  TERRAIN
+// ═══════════════════════════════════════════════════════
+const CHUNK=55;
+let terrain=[],terrOff=0,diff=0;
+
+function initTerrain(){
+  terrain=[]; diff=0;
+  for(let i=0;i<6;i++) terrain.push({x:i*CHUNK,y:H*0.62});
+  const need=Math.ceil(W/CHUNK)+35;
+  for(let i=6;i<need;i++) terrain.push(nextPt(terrain[terrain.length-1]));
+}
+function nextPt(prev){
+  const amp=38+diff*20;
+  const dy=(Math.random()-.46)*amp;
+  const y=Math.max(H*.32,Math.min(H*.82,prev.y+dy));
+  return{x:prev.x+CHUNK,y};
+}
+function extTerrain(){
+  terrain.push(nextPt(terrain[terrain.length-1]));
+  diff=Math.min(diff+0.0025,5.5);
+}
+function tyAt(wx){
+  for(let i=0;i<terrain.length-1;i++){
+    const a=terrain[i],b=terrain[i+1];
+    if(wx>=a.x&&wx<=b.x){const t=(wx-a.x)/(b.x-a.x);return a.y+t*(b.y-a.y);}
+  }
+  return H*.65;
+}
+function tangAt(wx){return Math.atan2(tyAt(wx+2)-tyAt(wx-2),4);}
+
+// ═══════════════════════════════════════════════════════
+//  BIKE (PLAYER)
+// ═══════════════════════════════════════════════════════
+let bk={};
+function initBike(){
+  const bd=ALL_BIKES[SAVE.selectedBike];
+  const spdMul=0.7+bd.stats.speed/100*.6;
+  const stabMul=0.7+bd.stats.stability/100*.6;
+  bk={
+    x:200,y:H*.5,vx:0,vy:0,ang:0,angV:0,
+    onGnd:false,alive:true,airT:0,wSpin:0,
+    maxVx:BASE_MAX_VX*spdMul,
+    accel:BASE_ACCEL*spdMul,
+    angDamp:0.78+stabMul*.1,
+    fuelRate:0.008+(1-bd.stats.fuel/100)*0.012,
+    nitroPow:1.4+bd.stats.nitro/100*1.2,
+    col:bd.pal,frame:bd.frame,
+    nitroActive:false,
+    prevY:H*.5,
+  };
+}
+
+function updateBike(){
+  if(!bk.alive)return;
+  const camX=bk.x-W*.28;
+  bk.prevY=bk.y;
+
+  // Nitro
+  bk.nitroActive=keys.nitro&&nitroCh>0;
+  if(bk.nitroActive){ nitroCh=Math.max(0,nitroCh-0.7); }
+  else if(!keys.nitro){ nitroCh=Math.min(100,nitroCh+0.18); }
+
+  // Accel
+  bk.vy+=GRAV;
+  const nitroMul=bk.nitroActive?bk.nitroPow:1;
+  if(keys.up){ bk.vx+=bk.accel*nitroMul; bk.wSpin+=0.32; }
+  if(keys.down){ bk.vx*=BRAKE_F; }
+  bk.vx=Math.min(bk.vx,bk.maxVx*(bk.nitroActive?1.35:1));
+  bk.vx=Math.max(bk.vx,0);
+
+  // Lean
+  const leanPow=0.022+diff*.002;
+  if(keys.left)  bk.angV-=leanPow;
+  if(keys.right) bk.angV+=leanPow;
+  bk.angV*=bk.angDamp;
+  bk.ang+=bk.angV;
+  bk.ang=Math.max(-Math.PI*.68,Math.min(Math.PI*.68,bk.ang));
+
+  bk.x+=bk.vx; bk.y+=bk.vy;
+
+  // Terrain collision
+  const fwx=bk.x+Math.cos(bk.ang)*(WB/2);
+  const fwy=bk.y+Math.sin(bk.ang)*(WB/2);
+  const rwx=bk.x-Math.cos(bk.ang)*(WB/2);
+  const rwy=bk.y+Math.sin(bk.ang)*(WB/2)*.35;
+  const fgy=tyAt(fwx)-WR, rgy=tyAt(rwx)-WR;
+  const onF=fwy>=fgy, onR=rwy>=rgy;
+
+  if(onF||onR){
+    // Landing impact shake
+    if(!bk.onGnd && bk.airT>25){
+      const impact=Math.min(bk.vy,14);
+      triggerShake(impact*0.9);
+      if(bk.airT>60){
+        score+=Math.floor(bk.airT*0.8);
+        showCombo('🏆 AIR TIME! +'+Math.floor(bk.airT*0.8));
+      }
+    }
+    bk.onGnd=true; bk.airT=0;
+    if(onF){
+      bk.y=fgy-Math.sin(bk.ang)*(WB/2);
+      if(bk.vy>0) bk.vy=-bk.vy*BOUNCE;
+      if(Math.abs(bk.vy)<0.8) bk.vy=0;
+    }
+    const ta=tangAt(bk.x);
+    bk.ang+=(ta-bk.ang)*.14;
+    bk.angV*=.65;
+    bk.vx*=FRICT;
+  } else {
+    bk.onGnd=false; bk.airT++;
+    bk.vx*=.997;
+  }
+
+  bk.wSpin+=bk.vx*.065;
+
+  // Extend terrain
+  if(terrain.length>0&&bk.x+W>terrain[terrain.length-1].x) extTerrain();
+  while(terrain.length>2&&terrain[1].x<camX-150) terrain.shift();
+
+  // Death: head hits ground
+  const hx=bk.x+Math.cos(bk.ang-Math.PI/2)*26;
+  const hy=bk.y+Math.sin(bk.ang-Math.PI/2)*26-8;
+  if(hy>=tyAt(hx)){ bk.alive=false; triggerDeath(); }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCREEN SHAKE
+// ═══════════════════════════════════════════════════════
+function triggerShake(mag){
+  shakeF=Math.floor(mag*1.5+6);
+  shakeX=(Math.random()-.5)*mag*3;
+  shakeY=(Math.random()-.5)*mag*2;
+}
+function updateShake(){
+  if(shakeF>0){shakeF--;shakeX*=.7;shakeY*=.7;}
+  else{shakeX=0;shakeY=0;}
+}
+
+// ═══════════════════════════════════════════════════════
+//  COLLECTIBLES
+// ═══════════════════════════════════════════════════════
+let coins=[],fuels=[],nitros=[];
+function spawnCollect(){
+  if(terrain.length<3)return;
+  const last=terrain[terrain.length-3];
+  if(!last)return;
+  const lx=last.x, ly=tyAt(lx);
+  if(Math.random()<.19) coins.push({x:lx,y:ly-32,col:false,a:Math.random()*Math.PI*2,bob:0});
+  if(Math.random()<.045) fuels.push({x:lx+CHUNK*.4,y:tyAt(lx+CHUNK*.4)-34,col:false,a:0});
+  if(Math.random()<.028) nitros.push({x:lx+CHUNK*.7,y:tyAt(lx+CHUNK*.7)-36,col:false,a:0});
+}
+function updateCollect(){
+  const camX=bk.x-W*.28;
+  coins=coins.filter(c=>c.x>camX-80);
+  fuels=fuels.filter(f=>f.x>camX-80);
+  nitros=nitros.filter(n=>n.x>camX-80);
+  for(const c of coins){
+    c.bob+=.07;
+    if(!c.col&&dist2(c.x,c.y-12,bk.x,bk.y)<28*28){
+      c.col=true;
+      const pts=10+Math.floor(diff*4);
+      score+=pts; SAVE.wallet+=pts;
+      showCombo('+'+pts+' 🪙');
+      addParticles(c.x,c.y,'#ffd700',9);
+    }
+  }
+  for(const f of fuels){
+    f.a+=.05;
+    if(!f.col&&dist2(f.x,f.y,bk.x,bk.y)<30*30){
+      f.col=true; fuel=Math.min(100,fuel+35);
+      showCombo('⛽ REFUEL!'); addParticles(f.x,f.y,'#39ff14',10);
+    }
+  }
+  for(const n of nitros){
+    n.a+=.06;
+    if(!n.col&&dist2(n.x,n.y,bk.x,bk.y)<30*30){
+      n.col=true; nitroCh=Math.min(100,nitroCh+50);
+      showCombo('💨 NITRO BOOST!'); addParticles(n.x,n.y,'#4466ff',12);
+    }
+  }
+}
+function dist2(x1,y1,x2,y2){const dx=x1-x2,dy=y1-y2;return dx*dx+dy*dy;}
+
+// ═══════════════════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════════════════
+let particles=[];
+function addParticles(wx,wy,col,n){
+  const camX=bk.x-W*.28;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,spd=1.8+Math.random()*3.5;
+    particles.push({x:wx-camX,y:wy,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-2.5,life:1,col,sz:3+Math.random()*3});
+  }
+}
+function updateParticles(){
+  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.13;p.life-=.024;p.vx*=.97;}
+  particles=particles.filter(p=>p.life>0);
+}
+
+// dust + smoke – screen-space (already relative to cam)
+let dust=[], smoke=[];
+function spawnDust(){
+  if(!bk.onGnd||bk.vx<1)return;
+  const camX=bk.x-W*.28;
+  const sx=bk.x-camX-Math.cos(bk.ang)*24;
+  const sy=bk.y+2;
+  dust.push({x:sx,y:sy,vx:-1-Math.random()*bk.vx*.12,vy:-0.6-Math.random(),life:1,sz:4+Math.random()*6});
+}
+function spawnSmoke(){
+  if(!keys.up&&bk.vx<2)return;
+  const camX=bk.x-W*.28;
+  const ex=bk.x-camX+Math.cos(bk.ang+Math.PI)*18;
+  const ey=bk.y+Math.sin(bk.ang+Math.PI)*18;
+  smoke.push({x:ex,y:ey,vx:-0.5-Math.random()*0.8,vy:-0.3-Math.random()*0.5,life:1,sz:5+Math.random()*4});
+}
+function updateDustSmoke(){
+  for(const d of dust){d.x+=d.vx;d.y+=d.vy;d.vy+=.04;d.life-=.045;}
+  for(const s of smoke){s.x+=s.vx;s.y+=s.vy;s.vy-=.03;s.life-=.032;s.sz+=.3;}
+  dust=dust.filter(d=>d.life>0);
+  smoke=smoke.filter(s=>s.life>0);
+}
+
+// Nitro flame particles (screen space)
+let nitroFlames=[];
+function spawnNitroFlames(){
+  if(!bk.nitroActive)return;
+  const camX=bk.x-W*.28;
+  const ex=bk.x-camX+Math.cos(bk.ang+Math.PI)*20;
+  const ey=bk.y+Math.sin(bk.ang+Math.PI)*20;
+  for(let i=0;i<4;i++){
+    const spread=(Math.random()-.5)*.6;
+    const spd=3+Math.random()*4;
+    nitroFlames.push({
+      x:ex,y:ey,
+      vx:Math.cos(bk.ang+Math.PI+spread)*spd,
+      vy:Math.sin(bk.ang+Math.PI+spread)*spd,
+      life:1,sz:6+Math.random()*6,
+      col:Math.random()<.5?'#4466ff':'#00ccff'
+    });
+  }
+}
+function updateNitroFlames(){
+  for(const f of nitroFlames){f.x+=f.vx;f.y+=f.vy;f.vx*=.88;f.vy*=.88;f.life-=.08;}
+  nitroFlames=nitroFlames.filter(f=>f.life>0);
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARALLAX BACKGROUND SYSTEM
+// ═══════════════════════════════════════════════════════
+let bgLayers=[];
+function initBg(){
+  bgLayers=[];
+  // Layer 0: far mountains
+  bgLayers.push(genMountainLayer(0.015,H*.18,H*.38,'#12152a','#0c1020',8));
+  // Layer 1: mid mountains
+  bgLayers.push(genMountainLayer(0.035,H*.3,H*.22,'#1a2040','#111830',12));
+  // Layer 2: tree silhouettes
+  bgLayers.push(genTreeLayer(0.07));
+  // Layer 3: city lights
+  bgLayers.push(genCityLayer(0.1));
+  // Layer 4: foreground bushes
+  bgLayers.push(genBushLayer(0.18));
+}
+function genMountainLayer(spd,baseY,maxH,fillTop,fillBot,count){
+  const pts=[]; const segW=W*2.4/count;
+  for(let i=0;i<=count;i++) pts.push({x:i*segW,y:baseY+Math.random()*maxH*(i%2===0?.3:1)});
+  return{type:'mountain',spd,pts,baseY,fillTop,fillBot,width:segW*count};
+}
+function genTreeLayer(spd){
+  const trees=[];
+  const n=40;
+  for(let i=0;i<n;i++){
+    trees.push({x:i*(W*3/n),h:30+Math.random()*50,w:10+Math.random()*12,type:Math.random()<.5?'pine':'round'});
+  }
+  return{type:'trees',spd,trees,totalW:W*3};
+}
+function genCityLayer(spd){
+  const bldgs=[];
+  const n=55;
+  for(let i=0;i<n;i++){
+    const bH=20+Math.random()*80;
+    const bW=12+Math.random()*20;
+    const windows=[];
+    const wRows=Math.floor(bH/12), wCols=Math.floor(bW/8);
+    for(let r=0;r<wRows;r++) for(let c=0;c<wCols;c++){
+      if(Math.random()<.55) windows.push({r,c,on:Math.random()<.7});
+    }
+    bldgs.push({x:i*(W*3.5/n),h:bH,w:bW,col:'#0d1828',winCol:'#ffe080',windows});
+  }
+  return{type:'city',spd,bldgs,totalW:W*3.5};
+}
+function genBushLayer(spd){
+  const bushes=[];
+  for(let i=0;i<30;i++) bushes.push({x:i*(W*2/30),r:8+Math.random()*14});
+  return{type:'bushes',spd,bushes,totalW:W*2};
+}
+
+function drawBg(){
+  const camX=bk.alive||gs==='dead'?bk.x-W*.28:0;
+
+  // Sky gradient
+  const sky=ctx.createLinearGradient(0,0,0,H*.72);
+  sky.addColorStop(0,'#03040f');
+  sky.addColorStop(.55,'#090c1e');
+  sky.addColorStop(1,'#131830');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+  // Stars
+  ctx.save();
+  for(let i=0;i<100;i++){
+    const sx=(i*173+41)%W, sy=(i*97+13)%(H*.58);
+    const br=(.4+(Math.sin(frameN*.04+i)*.5+.5)*.45);
+    ctx.globalAlpha=br*.9; ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(sx,sy,.9,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Moon / Sun (slow drift)
+  const mx=W*.75+(camX*.003)%W;
+  const my=H*.1;
+  ctx.save();
+  const mglow=ctx.createRadialGradient(mx,my,4,mx,my,50);
+  mglow.addColorStop(0,'rgba(255,245,190,.18)');
+  mglow.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mglow; ctx.beginPath(); ctx.arc(mx,my,50,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#f5f0d8';
+  ctx.beginPath(); ctx.arc(mx,my,20,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Parallax layers
+  for(const layer of bgLayers){
+    const ox=-(camX*layer.spd)%(layer.totalW||W*2.5);
+    ctx.save(); ctx.translate(ox,0);
+    if(layer.type==='mountain') drawMountainLayer(layer);
+    if(layer.type==='trees')    drawTreeLayer(layer);
+    if(layer.type==='city')     drawCityLayer(layer);
+    if(layer.type==='bushes')   drawBushLayer(layer);
+    // repeat
+    ctx.translate(layer.totalW||W*2.5,0);
+    if(layer.type==='mountain') drawMountainLayer(layer);
+    if(layer.type==='trees')    drawTreeLayer(layer);
+    if(layer.type==='city')     drawCityLayer(layer);
+    if(layer.type==='bushes')   drawBushLayer(layer);
+    ctx.restore();
+  }
+}
+function drawMountainLayer(l){
+  ctx.beginPath(); ctx.moveTo(-50,H);
+  for(const p of l.pts) ctx.lineTo(p.x,p.y);
+  ctx.lineTo(l.width+50,H); ctx.closePath();
+  const g=ctx.createLinearGradient(0,l.baseY-l.pts.reduce((m,p)=>Math.min(m,p.y),H),0,H);
+  g.addColorStop(0,l.fillTop); g.addColorStop(1,l.fillBot);
+  ctx.fillStyle=g; ctx.fill();
+}
+function drawTreeLayer(l){
+  for(const t of l.trees){
+    const by=H*.74;
+    ctx.fillStyle='#0d1a0a';
+    if(t.type==='pine'){
+      ctx.beginPath();
+      ctx.moveTo(t.x,by-t.h); ctx.lineTo(t.x-t.w/2,by); ctx.lineTo(t.x+t.w/2,by);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(t.x,by-t.h*.7); ctx.lineTo(t.x-t.w*.6,by-t.h*.25); ctx.lineTo(t.x+t.w*.6,by-t.h*.25);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(t.x,by-t.h*.6,t.w*.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#0a1508';
+      ctx.fillRect(t.x-t.w*.1,by-t.h*.3,t.w*.2,t.h*.3);
+    }
+  }
+}
+function drawCityLayer(l){
+  for(const b of l.bldgs){
+    const by=H*.78;
+    ctx.fillStyle=b.col;
+    ctx.fillRect(b.x,by-b.h,b.w,b.h);
+    // Windows
+    for(const w of b.windows){
+      if(!w.on) continue;
+      ctx.fillStyle=`rgba(255,224,128,${.4+Math.random()*.05})`;
+      ctx.fillRect(b.x+3+w.c*8,by-b.h+5+w.r*12,5,7);
+    }
+    // Rooftop light
+    if(b.h>50){
+      ctx.fillStyle='rgba(255,80,80,.8)';
+      ctx.beginPath(); ctx.arc(b.x+b.w/2,by-b.h-2,2,0,Math.PI*2); ctx.fill();
+    }
+  }
+}
+function drawBushLayer(l){
+  for(const b of l.bushes){
+    const by=H*.80;
+    ctx.fillStyle='#0e200a';
+    ctx.beginPath(); ctx.arc(b.x,by,b.r,Math.PI,0); ctx.fill();
+    ctx.fillStyle='#0a1808';
+    ctx.beginPath(); ctx.arc(b.x-b.r*.4,by,b.r*.7,Math.PI,0); ctx.fill();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  TERRAIN DRAW
+// ═══════════════════════════════════════════════════════
+function drawTerrain(){
+  const camX=bk.x-W*.28;
+  ctx.beginPath(); ctx.moveTo(0,H);
+  for(const p of terrain) ctx.lineTo(p.x-camX,p.y);
+  ctx.lineTo(terrain[terrain.length-1].x-camX,H); ctx.closePath();
+  const grd=ctx.createLinearGradient(0,H*.45,0,H);
+  grd.addColorStop(0,'#2d5a1a'); grd.addColorStop(.35,'#1e3c10'); grd.addColorStop(1,'#0c1a07');
+  ctx.fillStyle=grd; ctx.fill();
+
+  // Top edge
+  ctx.beginPath();
+  for(let i=0;i<terrain.length;i++){
+    const p=terrain[i];
+    if(i===0) ctx.moveTo(p.x-camX,p.y);
+    else ctx.lineTo(p.x-camX,p.y);
+  }
+  ctx.strokeStyle='#5db52e'; ctx.lineWidth=3; ctx.stroke();
+
+  // Grass strands
+  ctx.strokeStyle='#4a9a22'; ctx.lineWidth=1.8;
+  for(let i=0;i<terrain.length-1;i++){
+    const p=terrain[i], sx=p.x-camX;
+    if(sx<-5||sx>W+5||i%2!==0) continue;
+    const ang=tangAt(p.x)-Math.PI/2;
+    ctx.save(); ctx.translate(sx,p.y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-2,-7); ctx.moveTo(0,0); ctx.lineTo(2,-8); ctx.moveTo(0,0); ctx.lineTo(0,-9);
+    ctx.stroke(); ctx.restore();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  HEADLIGHT CONE
+// ═══════════════════════════════════════════════════════
+function drawHeadlight(){
+  if(!bk.alive)return;
+  const camX=bk.x-W*.28;
+  const sx=bk.x-camX, sy=bk.y;
+  const hx=sx+Math.cos(bk.ang)*WB*.6;
+  const hy=sy+Math.sin(bk.ang)*WB*.6-5;
+  const beamLen=180, spread=0.35;
+  const bx1=hx+Math.cos(bk.ang-spread)*beamLen;
+  const by1=hy+Math.sin(bk.ang-spread)*beamLen;
+  const bx2=hx+Math.cos(bk.ang+spread)*beamLen;
+  const by2=hy+Math.sin(bk.ang+spread)*beamLen;
+  ctx.save();
+  const lg=ctx.createRadialGradient(hx,hy,2,hx,hy,beamLen);
+  lg.addColorStop(0,'rgba(255,250,180,.22)');
+  lg.addColorStop(.6,'rgba(255,245,150,.07)');
+  lg.addColorStop(1,'rgba(255,240,120,0)');
+  ctx.fillStyle=lg;
+  ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(bx1,by1); ctx.lineTo(bx2,by2); ctx.closePath();
+  ctx.fill();
+  // Headlight source glow
+  ctx.fillStyle='rgba(255,255,180,.9)';
+  ctx.shadowColor='#fffaaa'; ctx.shadowBlur=18;
+  ctx.beginPath(); ctx.arc(hx,hy,4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════
+//  BIKE DRAW
+// ═══════════════════════════════════════════════════════
+function drawBike(){
+  if(!bk.alive)return;
+  const camX=bk.x-W*.28;
+  const sx=bk.x-camX, sy=bk.y;
+  ctx.save(); ctx.translate(sx,sy); ctx.rotate(bk.ang);
+  const c=bk.col;
+
+  // Shadow
+  ctx.save(); ctx.rotate(-bk.ang);
+  const sdy=tyAt(bk.x)-sy+3;
+  ctx.scale(1,.3); ctx.globalAlpha=.22; ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.ellipse(0,sdy*3.33,32,14,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Rear wheel
+  ctx.save(); ctx.translate(-WB/2,0); drawWheel(c.rim); ctx.restore();
+  // Front wheel
+  ctx.save(); ctx.translate(WB/2,0); drawWheel(c.rim); ctx.restore();
+
+  // Swing arm
+  ctx.strokeStyle='#555'; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-WB/2,0); ctx.lineTo(-WB/5,-8); ctx.stroke();
+
+  // Frame
+  ctx.strokeStyle=c.accent; ctx.lineWidth=2; ctx.globalAlpha=.5;
+  ctx.strokeStyle='#888'; ctx.lineWidth=5; ctx.globalAlpha=1;
+  ctx.beginPath();
+  ctx.moveTo(-WB/2,0); ctx.lineTo(-WB/4.5,-18);
+  ctx.lineTo(WB/5,-20); ctx.lineTo(WB/2,-5);
+  ctx.stroke();
+
+  // Frame colored accent
+  ctx.strokeStyle=c.body; ctx.lineWidth=3.5;
+  ctx.beginPath();
+  ctx.moveTo(-WB/4,-18); ctx.lineTo(WB/5,-20); ctx.stroke();
+
+  // Fuel tank
+  ctx.fillStyle=c.body; ctx.strokeStyle=c.accent; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.ellipse(2,-21,15,7,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+
+  // Seat
+  ctx.strokeStyle=c.accent; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-WB/3.5,-20); ctx.lineTo(WB/8,-23); ctx.stroke();
+
+  // Exhaust
+  ctx.strokeStyle='#777'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-WB/5,-7); ctx.quadraticCurveTo(-WB/2-4,-2,-WB/2-14,3); ctx.stroke();
+
+  // Fork
+  ctx.strokeStyle='#aaa'; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(WB/4,-20); ctx.lineTo(WB/2,-5); ctx.stroke();
+
+  // Nitro flames
+  if(bk.nitroActive){
+    ctx.save();
+    ctx.translate(-WB/2-12,2);
+    for(let i=0;i<8;i++){
+      const fl=.6+Math.random()*.4;
+      const fw=4+Math.random()*4;
+      const fx=(Math.random()-.5)*4;
+      const fy=(Math.random()-.5)*3;
+      const ng=ctx.createRadialGradient(fx,fy,0,fx,fy,fw*fl);
+      ng.addColorStop(0,'rgba(200,220,255,.95)');
+      ng.addColorStop(.4,'rgba(68,102,255,.8)');
+      ng.addColorStop(1,'rgba(0,200,255,0)');
+      ctx.fillStyle=ng; ctx.globalAlpha=.85;
+      ctx.beginPath(); ctx.arc(fx,fy,fw*fl,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Rider
+  drawRider(c);
+
+  ctx.restore();
+}
+
+function drawWheel(rimCol){
+  ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=4.5;
+  ctx.beginPath(); ctx.arc(0,0,WR,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle=rimCol||'#999'; ctx.lineWidth=1.5;
+  for(let i=0;i<10;i++){
+    const a=bk.wSpin+(i/10)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*WR*.22,Math.sin(a)*WR*.22);
+    ctx.lineTo(Math.cos(a)*(WR-2.5),Math.sin(a)*(WR-2.5));
+    ctx.stroke();
+  }
+  ctx.fillStyle=bk.col?bk.col.accent:'#ff6a00';
+  ctx.beginPath(); ctx.arc(0,0,WR*.22,0,Math.PI*2); ctx.fill();
+}
+
+function drawRider(c){
+  // Torso
+  ctx.fillStyle='#1a3a9f'; ctx.strokeStyle='#2255cc'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.roundRect(-2,-40,11,19,3); ctx.fill(); ctx.stroke();
+  // Helmet
+  ctx.fillStyle=c?c.body:'#ff6a00';
+  ctx.shadowColor=c?c.accent:'#ff8800'; ctx.shadowBlur=6;
+  ctx.beginPath(); ctx.arc(7,-46,9.5,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  // Visor
+  ctx.fillStyle='rgba(200,240,255,.75)';
+  ctx.beginPath(); ctx.ellipse(10,-45,5.5,3.5,.35,0,Math.PI*2); ctx.fill();
+  // Arms
+  ctx.strokeStyle='#1a3a9f'; ctx.lineWidth=4.5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(6,-36); ctx.quadraticCurveTo(17,-31,WB/4,-24); ctx.stroke();
+  // Legs
+  ctx.strokeStyle='#222'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(3,-21); ctx.lineTo(-WB/5,-9); ctx.lineTo(-WB/5,0); ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════════════
+//  COLLECTIBLE DRAW
+// ═══════════════════════════════════════════════════════
+function drawCollect(){
+  const camX=bk.x-W*.28;
+  for(const c of coins){
+    if(c.col)continue;
+    const sx=c.x-camX, sy=c.y+Math.sin(c.bob)*5;
+    if(sx<-30||sx>W+30)continue;
+    ctx.save(); ctx.translate(sx,sy);
+    ctx.shadowColor='#ffd700'; ctx.shadowBlur=14;
+    ctx.fillStyle='#ffd700'; ctx.strokeStyle='#cc8800'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur=0; ctx.fillStyle='#996600';
+    ctx.font='bold 9px Orbitron,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('$',0,0); ctx.restore();
+  }
+  for(const f of fuels){
+    if(f.col)continue;
+    const sx=f.x-camX, sy=f.y+Math.sin(f.a)*4;
+    if(sx<-30||sx>W+30)continue;
+    ctx.save(); ctx.translate(sx,sy);
+    ctx.shadowColor='#39ff14'; ctx.shadowBlur=14;
+    ctx.fillStyle='#0e3a04'; ctx.strokeStyle='#39ff14'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(-8,-14,16,22,3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#39ff14'; ctx.beginPath(); ctx.roundRect(-4,-18,8,6,2); ctx.fill();
+    ctx.shadowBlur=0; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('⛽',0,4); ctx.restore();
+  }
+  for(const n of nitros){
+    if(n.col)continue;
+    const sx=n.x-camX, sy=n.y+Math.sin(n.a)*4;
+    if(sx<-30||sx>W+30)continue;
+    ctx.save(); ctx.translate(sx,sy);
+    ctx.shadowColor='#4466ff'; ctx.shadowBlur=18;
+    ctx.fillStyle='#0a1040'; ctx.strokeStyle='#4466ff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(-8,-14,16,22,3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#4466ff'; ctx.beginPath(); ctx.roundRect(-4,-18,8,6,2); ctx.fill();
+    ctx.shadowBlur=0; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('💨',0,4); ctx.restore();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARTICLE DRAW
+// ═══════════════════════════════════════════════════════
+function drawParticles(){
+  // World particles (need cam offset)
+  const camX=bk.x-W*.28;
+  // Note: world particles stored relative to camX at spawn — need to update dynamically
+  // For simplicity, particles are screen-space (stored with screen coords at spawn)
+  for(const p of particles){
+    ctx.save(); ctx.globalAlpha=p.life*.85;
+    ctx.fillStyle=p.col; ctx.shadowColor=p.col; ctx.shadowBlur=7;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.sz*p.life,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  for(const d of dust){
+    ctx.save(); ctx.globalAlpha=d.life*.38; ctx.fillStyle='#b09060';
+    ctx.beginPath(); ctx.arc(d.x,d.y,d.sz*d.life,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  for(const s of smoke){
+    ctx.save(); ctx.globalAlpha=s.life*.22; ctx.fillStyle='#888';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.sz,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  for(const f of nitroFlames){
+    ctx.save(); ctx.globalAlpha=f.life*.9;
+    ctx.fillStyle=f.col; ctx.shadowColor=f.col; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.sz*f.life,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  HUD UPDATE
+// ═══════════════════════════════════════════════════════
+function updateHUD(){
+  const kph=Math.round(bk.vx*9.8);
+  document.getElementById('speedDisplay').textContent=kph;
+  document.getElementById('scoreDsp').textContent=score;
+  document.getElementById('hiDsp').textContent=SAVE.hiScore;
+  document.getElementById('distDisplay').textContent=Math.floor(dist/60)+'m';
+  // fuel
+  const fb=document.getElementById('fuelBar');
+  fb.style.width=fuel+'%';
+  fb.style.background=fuel<20?'linear-gradient(90deg,#ff2244,#ff7744)':
+    fuel<40?'linear-gradient(90deg,#ffaa00,#ffdd00)':'linear-gradient(90deg,#39ff14,#a0ff40)';
+  // nitro
+  document.getElementById('nitroBar').style.width=nitroCh+'%';
+  // nitro screen flash
+  document.getElementById('nitroFlash').style.opacity=bk.nitroActive?'1':'0';
+}
+function showCombo(msg){
+  const el=document.getElementById('combo');
+  el.textContent=msg; el.style.opacity='1';
+  comboT=85;
+}
+function updateComboT(){
+  if(comboT>0){comboT--;if(comboT===0)document.getElementById('combo').style.opacity='0';}
+}
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.style.opacity='1'; toastT=110;
+}
+function updateToast(){
+  if(toastT>0){toastT--;if(toastT===0)document.getElementById('toast').style.opacity='0';}
+}
+
+// ═══════════════════════════════════════════════════════
+//  FUEL UPDATE
+// ═══════════════════════════════════════════════════════
+function updateFuel(){
+  if(!bk.alive)return;
+  fuel=Math.max(0,fuel-bk.fuelRate-(bk.vx*.0008)-(bk.nitroActive?.018:0));
+  if(fuel<=0){bk.alive=false;triggerDeath();}
+}
+function updateScore(){
+  if(!bk.alive)return;
+  score+=Math.floor(bk.vx*.04+.01);
+  dist+=bk.vx;
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAME OVER / DEATH
+// ═══════════════════════════════════════════════════════
+function triggerDeath(){
+  gs='dead';
+  if(score>SAVE.hiScore) SAVE.hiScore=score;
+  SAVE.wallet+=Math.floor(score/20);
+  save();
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalHi').textContent='BEST: '+SAVE.hiScore;
+  document.getElementById('overScr').classList.remove('off');
+}
+
+// ═══════════════════════════════════════════════════════
+//  START / RESTART
+// ═══════════════════════════════════════════════════════
+function startGame(){
+  score=0; fuel=100; nitroCh=60; dist=0; frameN=0;
+  particles=[]; dust=[]; smoke=[]; nitroFlames=[];
+  coins=[]; fuels=[]; nitros=[]; comboT=0; toastT=0;
+  shakeX=0; shakeY=0; shakeF=0;
+  document.getElementById('combo').style.opacity='0';
+  document.getElementById('toast').style.opacity='0';
+  document.getElementById('overScr').classList.add('off');
+  document.getElementById('startScr').classList.add('off');
+  document.getElementById('garageScr').classList.add('off');
+  document.getElementById('nitroFlash').style.opacity='0';
+  resize(); initTerrain(); initBike(); initBg();
+  gs='play';
+}
+
+// ═══════════════════════════════════════════════════════
+//  GARAGE SYSTEM
+// ═══════════════════════════════════════════════════════
+let garageSelected=SAVE.selectedBike;
+function openGarage(){
+  gs='garage';
+  document.getElementById('startScr').classList.add('off');
+  document.getElementById('overScr').classList.add('off');
+  document.getElementById('garageScr').classList.remove('off');
+  renderBikeList();
+  selectBike(garageSelected);
+  document.getElementById('walletAmt').textContent=SAVE.wallet;
+}
+
+function renderBikeList(){
+  const el=document.getElementById('bikeList');
+  el.innerHTML='';
+  ALL_BIKES.forEach(b=>{
+    const div=document.createElement('div');
+    div.className='bikeCard'+(b.owned?' ':' locked')+(b.id===garageSelected?' selected':'');
+    div.innerHTML=`
+      <canvas width="90" height="50" style="width:90px;height:50px;" id="mc${b.id}"></canvas>
+      <div class="bikeName">${b.name}</div>
+      ${b.owned?'<div class="bikeOwned">✓ OWNED</div>':
+        b.id===0?'<div class="bikeOwned">✓ FREE</div>':
+        '<div class="bikePrice">🪙 '+b.price+'</div>'}
+    `;
+    div.addEventListener('click',()=>selectBike(b.id));
+    el.appendChild(div);
+    drawMiniCard(b,document.getElementById('mc'+b.id));
+  });
+}
+
+function drawMiniCard(b,c){
+  if(!c)return;
+  const cx=c.getContext('2d');
+  const cw=c.width,ch=c.height;
+  cx.clearRect(0,0,cw,ch);
+  cx.save(); cx.translate(cw/2,ch/2+8);
+  const pal=b.pal;
+  // Wheels
+  [-16,16].forEach(wx=>{
+    cx.strokeStyle='#333'; cx.lineWidth=3;
+    cx.beginPath(); cx.arc(wx,0,10,0,Math.PI*2); cx.stroke();
+    cx.fillStyle=pal.accent; cx.beginPath(); cx.arc(wx,0,3,0,Math.PI*2); cx.fill();
+  });
+  // Frame
+  cx.strokeStyle=pal.body; cx.lineWidth=3.5; cx.lineCap='round';
+  cx.beginPath(); cx.moveTo(-16,0); cx.lineTo(-8,-11); cx.lineTo(8,-13); cx.lineTo(16,-3); cx.stroke();
+  // Tank
+  cx.fillStyle=pal.body; cx.strokeStyle=pal.accent; cx.lineWidth=1;
+  cx.beginPath(); cx.ellipse(2,-14,9,5,0,0,Math.PI*2); cx.fill(); cx.stroke();
+  // Rider
+  cx.fillStyle='#1a3a9f'; cx.beginPath(); cx.arc(4,-20,5,0,Math.PI*2); cx.fill();
+  cx.restore();
+}
+
+function selectBike(id){
+  garageSelected=id;
+  const b=ALL_BIKES[id];
+  // Update detail panel
+  document.getElementById('detailName').textContent=b.name;
+  document.getElementById('detailClass').textContent=b.cls+' CLASS · '+b.frame.toUpperCase();
+  // Stats
+  const statsEl=document.getElementById('detailStats');
+  const stats=[
+    {label:'Speed',val:b.stats.speed,col:'#ff6a00'},
+    {label:'Fuel',val:b.stats.fuel,col:'#39ff14'},
+    {label:'Stability',val:b.stats.stability,col:'#00f5ff'},
+    {label:'Nitro',val:b.stats.nitro,col:'#4466ff'},
+  ];
+  statsEl.innerHTML=stats.map(s=>`
+    <div class="statRow">
+      <div class="statLabel">${s.label}</div>
+      <div class="statTrack"><div class="statFill" style="width:${s.val}%;background:${s.col}"></div></div>
+      <div style="font-size:10px;color:rgba(255,255,255,.5);width:28px;text-align:right">${s.val}</div>
+    </div>
+  `).join('');
+  // Buy/Select buttons
+  document.getElementById('btnBuy').style.display=(!b.owned&&b.price>0)?'inline-block':'none';
+  document.getElementById('btnBuy').textContent='🪙 BUY '+b.price;
+  document.getElementById('btnSelect').style.display='inline-block';
+  // Detail canvas preview
+  const dc=document.getElementById('detailCanvas');
+  drawDetailBike(b,dc);
+  // Highlight card
+  document.querySelectorAll('.bikeCard').forEach((c,i)=>{
+    c.classList.toggle('selected',ALL_BIKES[i].id===id);
+  });
+}
+
+function drawDetailBike(b,c){
+  const cx=c.getContext('2d');
+  const cw=c.width,ch=c.height;
+  cx.clearRect(0,0,cw,ch);
+  // BG
+  const bg=cx.createLinearGradient(0,0,cw,ch);
+  bg.addColorStop(0,'#050810'); bg.addColorStop(1,'#0d1428');
+  cx.fillStyle=bg; cx.fillRect(0,0,cw,ch);
+  // Ground
+  cx.fillStyle='#1a3010'; cx.fillRect(0,ch*.68,cw,ch*.32);
+  cx.strokeStyle='#4a9a22'; cx.lineWidth=2;
+  cx.beginPath(); cx.moveTo(0,ch*.68); cx.lineTo(cw,ch*.68); cx.stroke();
+
+  cx.save(); cx.translate(cw*.45,ch*.6);
+  const pal=b.pal;
+  const wb=46, wr=14;
+  // Wheels
+  [-wb/2,wb/2].forEach(wx=>{
+    cx.strokeStyle='#2a2a2a'; cx.lineWidth=4;
+    cx.beginPath(); cx.arc(wx,0,wr,0,Math.PI*2); cx.stroke();
+    for(let i=0;i<8;i++){
+      const a=(i/8)*Math.PI*2;
+      cx.strokeStyle=pal.rim||'#aaa'; cx.lineWidth=1.2;
+      cx.beginPath();
+      cx.moveTo(Math.cos(a)*wr*.22,Math.sin(a)*wr*.22);
+      cx.lineTo(Math.cos(a)*(wr-2),Math.sin(a)*(wr-2));
+      cx.stroke();
+    }
+    cx.fillStyle=pal.accent;
+    cx.beginPath(); cx.arc(wx,0,wr*.22,0,Math.PI*2); cx.fill();
+  });
+  // Frame
+  cx.strokeStyle=pal.body; cx.lineWidth=5; cx.lineCap='round'; cx.lineJoin='round';
+  cx.beginPath(); cx.moveTo(-wb/2,0); cx.lineTo(-wb/4.5,-18); cx.lineTo(wb/5,-20); cx.lineTo(wb/2,-5); cx.stroke();
+  cx.strokeStyle='#777'; cx.lineWidth=4;
+  cx.beginPath(); cx.moveTo(-wb/2,0); cx.lineTo(-wb/5,-8); cx.stroke();
+  // Tank
+  cx.fillStyle=pal.body; cx.strokeStyle=pal.accent; cx.lineWidth=1.5;
+  cx.shadowColor=pal.accent; cx.shadowBlur=8;
+  cx.beginPath(); cx.ellipse(2,-21,14,7,0,0,Math.PI*2); cx.fill(); cx.stroke();
+  cx.shadowBlur=0;
+  // Seat
+  cx.strokeStyle=pal.accent; cx.lineWidth=6; cx.lineCap='round';
+  cx.beginPath(); cx.moveTo(-wb/3.5,-20); cx.lineTo(wb/8,-23); cx.stroke();
+  // Exhaust
+  cx.strokeStyle='#888'; cx.lineWidth=3;
+  cx.beginPath(); cx.moveTo(-wb/5,-7); cx.quadraticCurveTo(-wb/2-4,-2,-wb/2-14,3); cx.stroke();
+  // Fork
+  cx.strokeStyle='#aaa'; cx.lineWidth=3.5;
+  cx.beginPath(); cx.moveTo(wb/4,-20); cx.lineTo(wb/2,-5); cx.stroke();
+  // Rider
+  cx.fillStyle='#1a3a9f'; cx.strokeStyle='#2255cc'; cx.lineWidth=1;
+  cx.beginPath(); cx.roundRect(-2,-40,11,19,3); cx.fill(); cx.stroke();
+  cx.fillStyle=pal.body; cx.shadowColor=pal.accent; cx.shadowBlur=6;
+  cx.beginPath(); cx.arc(7,-46,9.5,0,Math.PI*2); cx.fill(); cx.shadowBlur=0;
+  cx.fillStyle='rgba(200,240,255,.75)';
+  cx.beginPath(); cx.ellipse(10,-45,5.5,3.5,.35,0,Math.PI*2); cx.fill();
+  cx.restore();
+  // Bike name banner
+  cx.fillStyle='rgba(0,0,0,.4)'; cx.fillRect(0,0,cw,22);
+  cx.fillStyle=pal.accent;
+  cx.font='bold 11px Orbitron,monospace';
+  cx.textAlign='left'; cx.textBaseline='middle';
+  cx.fillText(b.name.toUpperCase(),8,11);
+  cx.fillStyle='rgba(255,255,255,.3)';
+  cx.font='9px Exo 2,sans-serif';
+  cx.textAlign='right';
+  cx.fillText(b.cls.toUpperCase()+' CLASS',cw-8,11);
+}
+
+// ═══════════════════════════════════════════════════════
+//  MAIN LOOP
+// ═══════════════════════════════════════════════════════
+function loop(){
+  frameN++;
+  ctx.save();
+  if(shakeF>0) ctx.translate(shakeX,shakeY);
+
+  ctx.clearRect(-10,-10,W+20,H+20);
+  drawBg();
+
+  if(gs==='play'||gs==='dead'){
+    updateShake();
+    if(gs==='play'){
+      updateBike(); updateFuel(); updateScore();
+      updateCollect(); updateParticles(); updateDustSmoke();
+      updateNitroFlames(); updateComboT(); updateToast();
+      spawnDust(); spawnSmoke(); spawnNitroFlames();
+      if(frameN%55===0) spawnCollect();
+    }
+    drawTerrain();
+    drawHeadlight();
+    drawCollect();
+    drawParticles();
+    drawBike();
+    updateHUD();
+  } else if(gs==='start'){
+    // Idle animated bg
+    if(!bgLayers.length) initBg();
+    // Fake camera drift on start screen
+    const fakeBike={x:frameN*.3,alive:true};
+    // Override temporarily for bg drawing
+    const realBk=bk;
+    bk=fakeBike; drawBg(); bk=realBk;
+  }
+
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INPUT
+// ═══════════════════════════════════════════════════════
+const keys={up:false,down:false,left:false,right:false,nitro:false};
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','w','W'].includes(e.key)){keys.up=true;e.preventDefault();}
+  if(['ArrowDown','s','S'].includes(e.key)){keys.down=true;e.preventDefault();}
+  if(['ArrowLeft','a','A'].includes(e.key)){keys.left=true;e.preventDefault();}
+  if(['ArrowRight','d','D'].includes(e.key)){keys.right=true;e.preventDefault();}
+  if(['Shift','z','Z','x','X'].includes(e.key)){keys.nitro=true;e.preventDefault();}
+  if(e.key===' '||e.key==='Enter'){
+    if(gs==='start'||gs==='dead') startGame(); e.preventDefault();
+  }
+});
+document.addEventListener('keyup',e=>{
+  if(['ArrowUp','w','W'].includes(e.key)) keys.up=false;
+  if(['ArrowDown','s','S'].includes(e.key)) keys.down=false;
+  if(['ArrowLeft','a','A'].includes(e.key)) keys.left=false;
+  if(['ArrowRight','d','D'].includes(e.key)) keys.right=false;
+  if(['Shift','z','Z','x','X'].includes(e.key)) keys.nitro=false;
+});
+
+function bindBtn(id,key){
+  const el=document.getElementById(id);
+  const on=()=>{keys[key]=true;el.classList.add('on');};
+  const off=()=>{keys[key]=false;el.classList.remove('on');};
+  el.addEventListener('touchstart',e=>{e.preventDefault();on();},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();off();},{passive:false});
+  el.addEventListener('touchcancel',e=>{e.preventDefault();off();},{passive:false});
+  el.addEventListener('mousedown',on);
+  el.addEventListener('mouseup',off);
+  el.addEventListener('mouseleave',off);
+}
+bindBtn('tG','up'); bindBtn('tB','down');
+bindBtn('tL','left'); bindBtn('tR','right'); bindBtn('tN','nitro');
+
+// Screen buttons
+document.getElementById('btnPlay').addEventListener('click',startGame);
+document.getElementById('btnGarage').addEventListener('click',openGarage);
+document.getElementById('btnGarageBack').addEventListener('click',()=>{
+  document.getElementById('garageScr').classList.add('off');
+  document.getElementById('startScr').classList.remove('off');
+  gs='start';
+});
+document.getElementById('btnBuy').addEventListener('click',()=>{
+  const b=ALL_BIKES[garageSelected];
+  if(!b||b.owned)return;
+  if(SAVE.wallet>=b.price){
+    SAVE.wallet-=b.price; b.owned=true;
+    if(!SAVE.owned.includes(b.id)) SAVE.owned.push(b.id);
+    save();
+    document.getElementById('walletAmt').textContent=SAVE.wallet;
+    renderBikeList(); selectBike(garageSelected);
+    showToast('🏍️ '+b.name+' UNLOCKED!');
+  } else {
+    showToast('⚠ NOT ENOUGH COINS');
+  }
+});
+document.getElementById('btnSelect').addEventListener('click',()=>{
+  const b=ALL_BIKES[garageSelected];
+  if(!b.owned){showToast('⚠ BUY THIS BIKE FIRST');return;}
+  SAVE.selectedBike=garageSelected; save();
+  startGame();
+});
+document.getElementById('btnRestart').addEventListener('click',startGame);
+document.getElementById('btnToGarage').addEventListener('click',openGarage);
+
+// ═══════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════
+initBg();
+// Prime bk so drawBg doesn't crash on start screen
+bk={x:0,y:H*.5,vx:0,vy:0,alive:false};
+loop();
+
+})();
+</script>
+</body>
+</html>
